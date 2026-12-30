@@ -143,7 +143,6 @@ export function WarrantyFormModal({
       price = Math.round(parsed);
     }
 
-    // If user typed a service log note without pressing "+ Add", include it automatically
     const finalLogs = [...serviceLogs];
     if (newLogNote.trim()) {
       finalLogs.unshift({
@@ -178,65 +177,65 @@ export function WarrantyFormModal({
   };
 
   const inputClass =
-    'mt-1 h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-emerald-500 dark:focus:bg-zinc-950';
-  const labelClass = 'block text-xs font-medium text-zinc-700 dark:text-zinc-300';
+    'mt-1 h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-neutral-500';
+  const labelClass = 'block text-xs font-medium text-neutral-700 dark:text-neutral-300';
 
   const ownerChoices = owners.includes(owner) ? owners : [...owners, owner];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-3 backdrop-blur-[2px] animate-fade-in sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/45 p-3 animate-fade-in sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="warranty-form-title"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl animate-modal-in dark:border-zinc-800 dark:bg-zinc-900"
+        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white animate-modal-in dark:border-neutral-800 dark:bg-neutral-900"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3.5 dark:border-neutral-800">
           <div>
             <h2
               id="warranty-form-title"
-              className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50"
+              className="text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100"
             >
               {editingItem ? 'Edit Warranty' : 'Add Warranty'}
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Quick 30-second log — stored locally on your device.
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              Stored locally in this browser.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close form"
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300"
+                className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300"
               >
                 {error}
               </div>
             )}
 
             {/* 1. Product Details */}
-            <fieldset className="space-y-3.5">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <fieldset className="space-y-3">
+              <legend className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Product Details
               </legend>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="wf-name" className={labelClass}>
                     Product Name <span className="text-rose-500">*</span>
@@ -307,7 +306,7 @@ export function WarrantyFormModal({
                     <button
                       type="button"
                       onClick={() => setShowNewOwner((v) => !v)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
                     >
                       <UserPlus className="h-3 w-3" />
                       {showNewOwner ? 'Cancel' : 'New member'}
@@ -326,13 +325,13 @@ export function WarrantyFormModal({
                           }
                         }}
                         placeholder="e.g. Dad, Sister"
-                        className="h-10 flex-1 rounded-xl border border-emerald-400 bg-white px-3 text-sm text-zinc-900 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:bg-zinc-950 dark:text-zinc-100"
+                        className="h-9 flex-1 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 focus:border-neutral-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-950 dark:text-neutral-100"
                         maxLength={24}
                       />
                       <button
                         type="button"
                         onClick={handleCreateOwner}
-                        className="h-10 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className="h-9 rounded-md bg-neutral-900 px-3 text-xs font-medium text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950"
                       >
                         Add
                       </button>
@@ -356,12 +355,12 @@ export function WarrantyFormModal({
             </fieldset>
 
             {/* 2. Purchase & Coverage */}
-            <fieldset className="space-y-3.5 border-t border-zinc-100 pt-5 dark:border-zinc-800/80">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <fieldset className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+              <legend className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Purchase &amp; Coverage
               </legend>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="wf-purchase" className={labelClass}>
                     Purchase Date <span className="text-rose-500">*</span>
@@ -381,7 +380,7 @@ export function WarrantyFormModal({
                     Purchase Price (৳ BDT)
                   </label>
                   <div className="relative mt-1">
-                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-semibold text-zinc-400">
+                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-neutral-400">
                       ৳
                     </span>
                     <input
@@ -393,7 +392,7 @@ export function WarrantyFormModal({
                       value={priceInput}
                       onChange={(e) => setPriceInput(e.target.value)}
                       placeholder="0"
-                      className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 pr-3 pl-8 text-sm text-zinc-900 tabular-nums placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                      className="h-9 w-full rounded-md border border-neutral-200 bg-white pr-3 pl-7 text-sm text-neutral-900 tabular-nums placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500"
                     />
                   </div>
                 </div>
@@ -410,10 +409,10 @@ export function WarrantyFormModal({
                         key={preset.id}
                         type="button"
                         onClick={() => handlePresetClick(preset.id)}
-                        className={`h-9 rounded-lg border text-xs font-semibold transition ${
+                        className={`h-8 rounded-md border text-xs font-medium transition-colors ${
                           active
-                            ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-emerald-600'
+                            ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                            : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:border-neutral-500'
                         }`}
                       >
                         {preset.label === 'Custom' ? 'Custom' : preset.label}
@@ -423,7 +422,7 @@ export function WarrantyFormModal({
                 </div>
               </div>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="wf-expiry" className={labelClass}>
                     Expiry Date <span className="text-rose-500">*</span>
@@ -437,7 +436,7 @@ export function WarrantyFormModal({
                     className={inputClass}
                   />
                   {isValidDateString(expiryDate) && (
-                    <p className="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                       Covers until {formatDisplayDate(expiryDate)}
                     </p>
                   )}
@@ -464,12 +463,12 @@ export function WarrantyFormModal({
             </fieldset>
 
             {/* 3. Seller / Service Info */}
-            <fieldset className="space-y-3.5 border-t border-zinc-100 pt-5 dark:border-zinc-800/80">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <fieldset className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+              <legend className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Seller / Service Info
               </legend>
 
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="wf-shop" className={labelClass}>
                     Shop Name
@@ -529,8 +528,8 @@ export function WarrantyFormModal({
             </fieldset>
 
             {/* 4. Notes & Service Log */}
-            <fieldset className="space-y-3.5 border-t border-zinc-100 pt-5 dark:border-zinc-800/80">
-              <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <fieldset className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+              <legend className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Notes &amp; Service Log
               </legend>
 
@@ -544,7 +543,7 @@ export function WarrantyFormModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Coverage terms, box storage location, accessories excluded..."
-                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                  className="mt-1 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500"
                 />
               </div>
 
@@ -556,7 +555,7 @@ export function WarrantyFormModal({
                     value={newLogDate}
                     onChange={(e) => setNewLogDate(e.target.value)}
                     aria-label="New service log date"
-                    className="h-9 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs text-zinc-800 focus:border-emerald-500 focus:outline-none sm:w-36 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
+                    className="h-8 rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-800 focus:border-neutral-400 focus:outline-none sm:w-36 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200"
                   />
                   <input
                     type="text"
@@ -569,13 +568,13 @@ export function WarrantyFormModal({
                       }
                     }}
                     placeholder="e.g. Sent for servicing, ticket #4412"
-                    className="h-9 flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="h-8 flex-1 rounded-md border border-neutral-200 bg-white px-2.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                   />
                   <button
                     type="button"
                     onClick={handleAppendLog}
                     disabled={!newLogNote.trim()}
-                    className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                    className="inline-flex h-8 items-center justify-center gap-1 rounded-md border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Log</span>
@@ -583,17 +582,17 @@ export function WarrantyFormModal({
                 </div>
 
                 {serviceLogs.length > 0 && (
-                  <ul className="mt-2.5 space-y-1.5">
+                  <ul className="mt-2 space-y-1.5">
                     {serviceLogs.map((log) => (
                       <li
                         key={log.id}
-                        className="flex items-start justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-2 text-xs dark:bg-zinc-950/70"
+                        className="flex items-start justify-between gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-neutral-800 dark:bg-neutral-950"
                       >
                         <div>
-                          <span className="font-mono font-medium text-zinc-500 dark:text-zinc-400">
+                          <span className="font-mono text-neutral-500 dark:text-neutral-400">
                             {log.date}:
                           </span>{' '}
-                          <span className="text-zinc-800 dark:text-zinc-200">
+                          <span className="text-neutral-800 dark:text-neutral-200">
                             {log.note}
                           </span>
                         </div>
@@ -605,7 +604,7 @@ export function WarrantyFormModal({
                             )
                           }
                           aria-label="Remove log entry"
-                          className="text-zinc-400 hover:text-rose-500"
+                          className="text-neutral-400 hover:text-rose-600"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -618,17 +617,17 @@ export function WarrantyFormModal({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-zinc-200 bg-zinc-50/80 px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-950/50">
+          <div className="flex items-center justify-end gap-2 border-t border-neutral-200 bg-neutral-50 px-5 py-3 dark:border-neutral-800 dark:bg-neutral-950">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="inline-flex h-9 items-center rounded-md border border-neutral-200 bg-white px-3.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700"
+              className="inline-flex h-9 items-center rounded-md bg-neutral-900 px-4 text-xs font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
               {editingItem ? 'Save Changes' : 'Save Warranty'}
             </button>

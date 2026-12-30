@@ -1,5 +1,5 @@
-const CACHE_NAME = 'meyad-cache-v1';
-const APP_SHELL = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
+const CACHE_NAME = 'meyad-cache-v2';
+const APP_SHELL = ['./', './index.html', './logo.svg', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

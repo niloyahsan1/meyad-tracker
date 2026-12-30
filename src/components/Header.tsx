@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Download, Moon, Plus, ShieldCheck, Sun, Upload } from 'lucide-react';
+import { Download, Moon, Plus, Sun, Upload } from 'lucide-react';
 import type { ThemeMode } from '../hooks/useTheme';
 
 interface HeaderProps {
@@ -30,25 +30,29 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Brand */}
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/20">
-            <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50 leading-tight">
+          <img
+            src="./logo.svg"
+            alt="Meyad"
+            width={28}
+            height={28}
+            className="h-7 w-7 shrink-0 rounded-md dark:invert"
+          />
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="truncate text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
               Meyad
             </h1>
-            <p className="hidden truncate text-[11px] font-medium text-zinc-500 sm:block dark:text-zinc-400">
-              Personal &amp; Family Warranty Tracker
-            </p>
+            <span className="hidden truncate text-xs text-neutral-500 sm:inline dark:text-neutral-400">
+              Warranty Tracker
+            </span>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5">
           <input
             ref={fileInputRef}
             type="file"
@@ -64,7 +68,7 @@ export function Header({
             disabled={itemCount === 0}
             title="Export JSON Backup"
             aria-label="Export JSON Backup"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-45 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Export</span>
@@ -75,7 +79,7 @@ export function Header({
             onClick={() => fileInputRef.current?.click()}
             title="Import JSON Backup"
             aria-label="Import JSON Backup"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
             <Upload className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Import</span>
@@ -86,21 +90,21 @@ export function Header({
             onClick={onToggleTheme}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
           >
             {theme === 'dark' ? (
-              <Sun className="h-4 w-4 text-amber-400" />
+              <Sun className="h-3.5 w-3.5" />
             ) : (
-              <Moon className="h-4 w-4" />
+              <Moon className="h-3.5 w-3.5" />
             )}
           </button>
 
           <button
             type="button"
             onClick={onAddNew}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98] sm:px-3.5 sm:text-sm"
+            className="ml-0.5 inline-flex h-8 items-center gap-1.5 rounded-md bg-neutral-900 px-3 text-xs font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
-            <Plus className="h-4 w-4" strokeWidth={2.5} />
+            <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
             <span className="hidden sm:inline">Add Warranty</span>
             <span className="sm:hidden">Add</span>
           </button>

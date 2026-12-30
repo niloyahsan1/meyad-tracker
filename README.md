@@ -1,6 +1,6 @@
-# Meyad — Personal & Family Warranty Tracker
+# Meyad | Warranty Tracker
 
-**Meyad** is a minimalist, zero-backend, PWA-ready single-page web app for manually logging and tracking warranties for personal gadgets, home appliances, and family items. Everything stays private inside your browser using `localStorage`—no login, no server, and no image uploads required.
+**Meyad** is a minimalist, zero-backend, PWA-ready single-page web app for manually logging and tracking warranties for gadgets, home appliances, and other purchases. Everything stays private inside your browser using `localStorage`—no login, no server, and no image uploads required.
 
 ## Key Features
 

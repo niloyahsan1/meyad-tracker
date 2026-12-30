@@ -1,15 +1,15 @@
 {
-  "name": "Meyad — Personal & Family Warranty Tracker",
+  "name": "Meyad | Warranty Tracker",
   "short_name": "Meyad",
-  "description": "Zero-backend personal & family warranty tracker stored safely in your browser.",
+  "description": "Minimalist, zero-backend warranty tracker stored locally in your browser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fafafa",
-  "theme_color": "#059669",
+  "theme_color": "#18181b",
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "./logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
