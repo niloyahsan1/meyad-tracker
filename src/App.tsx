@@ -24,8 +24,6 @@ import {
   sortWarranties,
 } from './utils/filterSort';
 import { buildItemSummary } from './utils/format';
-import { downloadWarrantyIcs } from './utils/ics';
-import { downloadBackupJson, parseAndValidateBackup } from './utils/storage';
 
 const INITIAL_FILTERS: FilterState = {
   owner: 'All',
@@ -34,19 +32,12 @@ const INITIAL_FILTERS: FilterState = {
   query: '',
 };
 
-interface PendingImport {
-  fileName: string;
-  items: WarrantyItem[];
-  customOwners: string[];
-}
-
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const { toasts, showToast, dismissToast } = useToast();
   const {
     items,
     allOwners,
-    customOwners,
     hasSampleItems,
     addItem,
     updateItem,
@@ -56,7 +47,6 @@ export function App() {
     addCustomOwner,
     loadSamples,
     clearSamples,
-    replaceFromBackup,
   } = useWarranties();
 
   const [todayStr] = useState(() => getTodayDateString());
@@ -66,7 +56,6 @@ export function App() {
   const [editingItem, setEditingItem] = useState<WarrantyItem | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WarrantyItem | null>(null);
-  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -154,57 +143,6 @@ export function App() {
     setDeleteTarget(null);
   }, [deleteTarget, deleteItem, selectedItemId, showToast]);
 
-  const handleExportJson = useCallback(() => {
-    downloadBackupJson(items, customOwners);
-    showToast(`Exported ${items.length} warrant${items.length === 1 ? 'y' : 'ies'} as JSON`);
-  }, [items, customOwners, showToast]);
-
-  const handleImportFile = useCallback(
-    (file: File) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const text = typeof reader.result === 'string' ? reader.result : '';
-          const result = parseAndValidateBackup(text);
-          setPendingImport({
-            fileName: file.name,
-            items: result.items,
-            customOwners: result.customOwners,
-          });
-        } catch (err) {
-          showToast(
-            err instanceof Error ? err.message : 'Failed to parse backup file.',
-            'error'
-          );
-        }
-      };
-      reader.onerror = () => {
-        showToast('Failed to read the selected file.', 'error');
-      };
-      reader.readAsText(file);
-    },
-    [showToast]
-  );
-
-  const handleConfirmImport = useCallback(() => {
-    if (!pendingImport) return;
-    replaceFromBackup(pendingImport.items, pendingImport.customOwners);
-    setFilters(INITIAL_FILTERS);
-    setSelectedItemId(null);
-    showToast(
-      `Imported ${pendingImport.items.length} warrant${pendingImport.items.length === 1 ? 'y' : 'ies'}`
-    );
-    setPendingImport(null);
-  }, [pendingImport, replaceFromBackup, showToast]);
-
-  const handleDownloadIcs = useCallback(
-    (item: WarrantyItem) => {
-      downloadWarrantyIcs(item);
-      showToast(`Calendar alert downloaded for "${item.name}"`, 'info');
-    },
-    [showToast]
-  );
-
   const handleLoadSamples = useCallback(() => {
     loadSamples();
     setFilters(INITIAL_FILTERS);
@@ -231,9 +169,7 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (pendingImport) {
-          setPendingImport(null);
-        } else if (deleteTarget) {
+        if (deleteTarget) {
           setDeleteTarget(null);
         } else if (formOpen) {
           setFormOpen(false);
@@ -244,7 +180,7 @@ export function App() {
         return;
       }
 
-      if (e.key === '/' && !formOpen && !selectedItemId && !deleteTarget && !pendingImport) {
+      if (e.key === '/' && !formOpen && !selectedItemId && !deleteTarget) {
         const target = e.target as HTMLElement | null;
         const isTyping =
           target &&
@@ -261,7 +197,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [formOpen, selectedItemId, deleteTarget, pendingImport]);
+  }, [formOpen, selectedItemId, deleteTarget]);
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
@@ -269,9 +205,6 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onAddNew={handleOpenAdd}
-        onExportJson={handleExportJson}
-        onImportFile={handleImportFile}
-        itemCount={items.length}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
@@ -352,7 +285,6 @@ export function App() {
                   todayStr={todayStr}
                   onOpen={(opened) => setSelectedItemId(opened.id)}
                   onCopySerial={(serial) => copyText(serial, 'Serial number')}
-                  onDownloadIcs={handleDownloadIcs}
                 />
               ))}
             </div>
@@ -361,7 +293,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-zinc-200/70 py-4 text-center text-[11px] text-zinc-400 dark:border-zinc-800/70 dark:text-zinc-500">
-        Meyad · Stored locally in your browser via <code className="font-mono">localStorage</code> · Export JSON regularly to keep a backup
+        Meyad · Stored locally in your browser via <code className="font-mono">localStorage</code>
       </footer>
 
       {/* Detail Slide-over */}
@@ -376,7 +308,6 @@ export function App() {
           onCopySummary={(target) =>
             copyText(buildItemSummary(target, todayStr), 'Warranty summary')
           }
-          onDownloadIcs={handleDownloadIcs}
           onAddServiceLog={(itemId, entry) => {
             addServiceLog(itemId, entry);
             showToast('Service log added');
@@ -411,18 +342,6 @@ export function App() {
           tone="danger"
           onConfirm={handleConfirmDelete}
           onCancel={() => setDeleteTarget(null)}
-        />
-      )}
-
-      {/* Import Confirmation */}
-      {pendingImport && (
-        <ConfirmDialog
-          title="Replace existing records?"
-          description={`Importing "${pendingImport.fileName}" will replace your current ${items.length} warrant${items.length === 1 ? 'y' : 'ies'} with ${pendingImport.items.length} item${pendingImport.items.length === 1 ? '' : 's'}${pendingImport.customOwners.length > 0 ? ` and ${pendingImport.customOwners.length} custom member${pendingImport.customOwners.length === 1 ? '' : 's'}` : ''}.`}
-          confirmLabel="Import & Replace"
-          tone="warning"
-          onConfirm={handleConfirmImport}
-          onCancel={() => setPendingImport(null)}
         />
       )}
 

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  CalendarPlus,
   Check,
   Copy,
   Phone,
@@ -20,7 +19,6 @@ interface WarrantyCardProps {
   todayStr: string;
   onOpen: (item: WarrantyItem) => void;
   onCopySerial: (serial: string) => void;
-  onDownloadIcs: (item: WarrantyItem) => void;
 }
 
 export function WarrantyCard({
@@ -28,7 +26,6 @@ export function WarrantyCard({
   todayStr,
   onOpen,
   onCopySerial,
-  onDownloadIcs,
 }: WarrantyCardProps) {
   const [copiedSerial, setCopiedSerial] = useState(false);
   const metrics = getWarrantyMetrics(item.purchaseDate, item.expiryDate, todayStr);
@@ -173,7 +170,7 @@ export function WarrantyCard({
       </div>
 
       {/* Quick Actions row */}
-      {(item.serialNumber || telHref || metrics.status !== 'expired') && (
+      {(item.serialNumber || telHref) && (
         <div
           className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-zinc-100 pt-3 pl-1 dark:border-zinc-800/80"
           onClick={(e) => e.stopPropagation()}
@@ -205,21 +202,6 @@ export function WarrantyCard({
               <Phone className="h-3 w-3" />
               <span>Call</span>
             </a>
-          )}
-
-          {metrics.status !== 'expired' && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDownloadIcs(item);
-              }}
-              title="Download calendar alert (.ics) 14 days before expiry"
-              className="ml-auto inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2 text-[11px] font-medium text-zinc-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:border-zinc-700/80 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-sky-700 dark:hover:bg-sky-950/50 dark:hover:text-sky-300"
-            >
-              <CalendarPlus className="h-3 w-3" />
-              <span>Alert</span>
-            </button>
           )}
         </div>
       )}

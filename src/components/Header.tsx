@@ -1,34 +1,17 @@
-import { useRef } from 'react';
-import { Download, Moon, Plus, Sun, Upload } from 'lucide-react';
+import { Moon, Plus, Sun } from 'lucide-react';
 import type { ThemeMode } from '../hooks/useTheme';
 
 interface HeaderProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onAddNew: () => void;
-  onExportJson: () => void;
-  onImportFile: (file: File) => void;
-  itemCount: number;
 }
 
 export function Header({
   theme,
   onToggleTheme,
   onAddNew,
-  onExportJson,
-  onImportFile,
-  itemCount,
 }: HeaderProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onImportFile(file);
-    }
-    e.target.value = '';
-  };
-
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -53,38 +36,6 @@ export function Header({
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleFileChange}
-            className="hidden"
-            aria-label="Import JSON backup file"
-          />
-
-          <button
-            type="button"
-            onClick={onExportJson}
-            disabled={itemCount === 0}
-            title="Export JSON Backup"
-            aria-label="Export JSON Backup"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-45 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Export</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            title="Import JSON Backup"
-            aria-label="Import JSON Backup"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Import</span>
-          </button>
-
           <button
             type="button"
             onClick={onToggleTheme}

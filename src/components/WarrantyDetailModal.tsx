@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  CalendarPlus,
   Check,
   ClipboardCopy,
   Copy,
@@ -30,7 +29,6 @@ interface WarrantyDetailModalProps {
   onDelete: (item: WarrantyItem) => void;
   onCopySerial: (serial: string) => void;
   onCopySummary: (item: WarrantyItem) => void;
-  onDownloadIcs: (item: WarrantyItem) => void;
   onAddServiceLog: (itemId: string, entry: Omit<ServiceLogEntry, 'id'>) => void;
   onDeleteServiceLog: (itemId: string, logId: string) => void;
 }
@@ -43,7 +41,6 @@ export function WarrantyDetailModal({
   onDelete,
   onCopySerial,
   onCopySummary,
-  onDownloadIcs,
   onAddServiceLog,
   onDeleteServiceLog,
 }: WarrantyDetailModalProps) {
@@ -217,17 +214,6 @@ export function WarrantyDetailModal({
               )}
               <span>{copiedSummary ? 'Copied!' : 'Copy Summary'}</span>
             </button>
-
-            {metrics.status !== 'expired' && (
-              <button
-                type="button"
-                onClick={() => onDownloadIcs(item)}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/70 px-3 text-xs font-semibold text-sky-700 transition hover:bg-sky-100/80 dark:border-sky-900/70 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-950/70"
-              >
-                <CalendarPlus className="h-3.5 w-3.5" />
-                <span>Calendar Alert</span>
-              </button>
-            )}
           </div>
 
           {/* Coverage Details */}
