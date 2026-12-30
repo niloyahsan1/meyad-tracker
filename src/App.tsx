@@ -301,7 +301,7 @@ export function App() {
           healthyCount={counts.healthyCount}
           expiringCount={counts.expiringCount}
           expiredCount={counts.expiredCount}
-          totalActiveValue={counts.totalActiveValue}
+          totalCount={counts.total}
           currentStatus={filters.status}
           onSelectStatus={(status) => handleChangeFilters({ status })}
         />

@@ -1,13 +1,12 @@
-import { AlertTriangle, ShieldCheck, ShieldOff, Wallet } from 'lucide-react';
+import { AlertTriangle, Package, ShieldCheck, ShieldOff } from 'lucide-react';
 import type { StatusFilter } from '../types/warranty';
-import { formatBDT } from '../utils/format';
 
 interface DashboardSummaryProps {
   activeCount: number;
   healthyCount: number;
   expiringCount: number;
   expiredCount: number;
-  totalActiveValue: number;
+  totalCount: number;
   currentStatus: StatusFilter;
   onSelectStatus: (status: StatusFilter) => void;
 }
@@ -17,7 +16,7 @@ export function DashboardSummary({
   healthyCount,
   expiringCount,
   expiredCount,
-  totalActiveValue,
+  totalCount,
   currentStatus,
   onSelectStatus,
 }: DashboardSummaryProps) {
@@ -130,23 +129,31 @@ export function DashboardSummary({
         </p>
       </button>
 
-      {/* Total Value Covered */}
-      <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 dark:border-zinc-800/90 dark:bg-zinc-900">
+      {/* Total Product */}
+      <button
+        type="button"
+        onClick={() => onSelectStatus('all')}
+        className={`group rounded-2xl border p-4 text-left transition ${
+          currentStatus === 'all'
+            ? 'border-sky-400/70 bg-sky-50/50 ring-1 ring-sky-400/30 dark:border-sky-500/50 dark:bg-sky-950/25'
+            : 'border-zinc-200/90 bg-white hover:border-sky-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-sky-800'
+        }`}
+      >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Value Covered
+            Total Product
           </span>
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-400">
-            <Wallet className="h-4 w-4" />
+            <Package className="h-4 w-4" />
           </span>
         </div>
         <div className="mt-2.5 truncate text-2xl font-bold tracking-tight text-zinc-900 tabular-nums sm:text-3xl dark:text-zinc-50">
-          {formatBDT(totalActiveValue)}
+          {totalCount}
         </div>
         <p className="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-          Active items (BDT)
+          All logged items
         </p>
-      </div>
+      </button>
     </section>
   );
 }
