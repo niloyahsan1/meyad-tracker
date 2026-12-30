@@ -5,18 +5,25 @@ interface HeaderProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onAddNew: () => void;
+  onLogoClick: () => void;
 }
 
 export function Header({
   theme,
   onToggleTheme,
   onAddNew,
+  onLogoClick,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Brand */}
-        <div className="flex min-w-0 items-center gap-2.5">
+        <button
+          type="button"
+          onClick={onLogoClick}
+          aria-label="Meyad home"
+          className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg text-left transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+        >
           <img
             src="./logo.svg"
             alt="Meyad"
@@ -32,7 +39,7 @@ export function Header({
               Warranty Tracker
             </p>
           </div>
-        </div>
+        </button>
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">

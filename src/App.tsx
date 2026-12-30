@@ -82,6 +82,14 @@ export function App() {
     setFilters(INITIAL_FILTERS);
   }, []);
 
+  const handleLogoClick = useCallback(() => {
+    setFilters(INITIAL_FILTERS);
+    setSelectedItemId(null);
+    setFormOpen(false);
+    setEditingItem(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const copyText = useCallback(
     async (text: string, label: string) => {
       try {
@@ -205,6 +213,7 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onAddNew={handleOpenAdd}
+        onLogoClick={handleLogoClick}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
