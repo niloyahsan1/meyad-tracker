@@ -62,9 +62,7 @@ export function DashboardSummary({
         className={`group rounded-2xl border p-4 text-left transition ${
           currentStatus === 'expiring'
             ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-500/40 dark:border-amber-500/70 dark:bg-amber-950/40'
-            : hasExpiring
-              ? 'border-amber-300/90 bg-amber-50/50 hover:border-amber-400 dark:border-amber-800/80 dark:bg-amber-950/20 dark:hover:border-amber-600'
-              : 'border-zinc-200/90 bg-white hover:border-zinc-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-zinc-700'
+            : 'border-zinc-200/90 bg-white hover:border-amber-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-amber-800'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -133,11 +131,7 @@ export function DashboardSummary({
       <button
         type="button"
         onClick={() => onSelectStatus('all')}
-        className={`group rounded-2xl border p-4 text-left transition ${
-          currentStatus === 'all'
-            ? 'border-sky-400/70 bg-sky-50/50 ring-1 ring-sky-400/30 dark:border-sky-500/50 dark:bg-sky-950/25'
-            : 'border-zinc-200/90 bg-white hover:border-sky-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-sky-800'
-        }`}
+        className="group rounded-2xl border border-zinc-200/90 bg-white p-4 text-left transition hover:border-zinc-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-zinc-700"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
