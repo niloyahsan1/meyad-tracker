@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Sparkles, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { DashboardSummary } from './components/DashboardSummary';
 import { EmptyState } from './components/EmptyState';
@@ -98,6 +99,7 @@ export function App() {
         await navigator.clipboard.writeText(text);
         showToast(`${label} copied to clipboard`);
       } catch {
+        // Fallback for non-HTTPS or restricted contexts
         try {
           const area = document.createElement('textarea');
           area.value = text;
@@ -219,7 +221,7 @@ export function App() {
     (name: string) => {
       const added = addCustomOwner(name);
       if (added) {
-        showToast(`Added member "${added}"`, 'info');
+        showToast(`Added family member "${added}"`, 'info');
       }
     },
     [addCustomOwner, showToast]
@@ -262,7 +264,7 @@ export function App() {
   }, [formOpen, selectedItemId, deleteTarget, pendingImport]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Header
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -272,22 +274,28 @@ export function App() {
         itemCount={items.length}
       />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
         {/* Sample Items Banner */}
         {hasSampleItems && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
-            <span>Showing sample warranties.</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                You&apos;re viewing sample warranties so you can explore the layout.
+              </span>
+            </div>
             <button
               type="button"
               onClick={handleClearSamples}
-              className="font-medium text-neutral-900 underline underline-offset-2 transition-colors hover:text-neutral-600 dark:text-neutral-100 dark:hover:text-neutral-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300/80 bg-white px-2.5 py-1 font-medium text-emerald-800 transition hover:bg-emerald-100/70 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 dark:hover:bg-emerald-900"
             >
-              Clear samples
+              <Trash2 className="h-3 w-3" />
+              <span>Clear Sample Items</span>
             </button>
           </div>
         )}
 
-        {/* Dashboard Summary Strip */}
+        {/* Dashboard Summary Bar */}
         <DashboardSummary
           activeCount={counts.activeCount}
           healthyCount={counts.healthyCount}
@@ -325,7 +333,18 @@ export function App() {
           />
         ) : (
           <section aria-label="Warranty items">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="mb-3 flex items-center justify-between px-0.5">
+              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                Showing{' '}
+                <span className="font-semibold text-zinc-800 tabular-nums dark:text-zinc-200">
+                  {visibleItems.length}
+                </span>{' '}
+                of{' '}
+                <span className="tabular-nums">{items.length}</span>{' '}
+                {items.length === 1 ? 'warranty' : 'warranties'}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
               {visibleItems.map((item) => (
                 <WarrantyCard
                   key={item.id}
@@ -341,8 +360,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-neutral-200 py-4 text-center text-[11px] text-neutral-500 dark:border-neutral-800 dark:text-neutral-500">
-        Meyad · Stored locally in this browser.
+      <footer className="border-t border-zinc-200/70 py-4 text-center text-[11px] text-zinc-400 dark:border-zinc-800/70 dark:text-zinc-500">
+        Meyad · Stored locally in your browser via <code className="font-mono">localStorage</code> · Export JSON regularly to keep a backup
       </footer>
 
       {/* Detail Slide-over */}

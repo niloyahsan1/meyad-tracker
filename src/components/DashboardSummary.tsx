@@ -1,3 +1,4 @@
+import { AlertTriangle, ShieldCheck, ShieldOff, Wallet } from 'lucide-react';
 import type { StatusFilter } from '../types/warranty';
 import { formatBDT } from '../utils/format';
 
@@ -25,27 +26,31 @@ export function DashboardSummary({
   return (
     <section
       aria-label="Warranty Summary"
-      className="grid grid-cols-2 overflow-hidden rounded-lg border border-neutral-200 bg-white lg:grid-cols-4 dark:border-neutral-800 dark:bg-neutral-900"
+      className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
-      {/* Active */}
+      {/* Active Warranties */}
       <button
         type="button"
         onClick={() => onSelectStatus(currentStatus === 'active' ? 'all' : 'active')}
-        className={`border-b border-r border-neutral-200 p-4 text-left transition-colors lg:border-b-0 dark:border-neutral-800 ${
+        className={`group rounded-2xl border p-4 text-left transition ${
           currentStatus === 'active'
-            ? 'bg-neutral-100/80 dark:bg-neutral-800/70'
-            : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/40'
+            ? 'border-emerald-500/70 bg-emerald-50/70 ring-1 ring-emerald-500/30 dark:border-emerald-500/60 dark:bg-emerald-950/30'
+            : 'border-zinc-200/90 bg-white hover:border-emerald-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-emerald-800'
         }`}
       >
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-500" />
-          <span>Active</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Active Warranties
+          </span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
         </div>
-        <div className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+        <div className="mt-2.5 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums sm:text-3xl dark:text-zinc-50">
           {activeCount}
         </div>
-        <p className="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-          {healthyCount} healthy · {expiringCount} soon
+        <p className="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+          {healthyCount} healthy · {expiringCount} expiring soon
         </p>
       </button>
 
@@ -55,33 +60,45 @@ export function DashboardSummary({
         onClick={() =>
           onSelectStatus(currentStatus === 'expiring' ? 'all' : 'expiring')
         }
-        className={`border-b border-neutral-200 p-4 text-left transition-colors lg:border-r lg:border-b-0 dark:border-neutral-800 ${
+        className={`group rounded-2xl border p-4 text-left transition ${
           currentStatus === 'expiring'
-            ? 'bg-amber-50/70 dark:bg-amber-950/30'
-            : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/40'
+            ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-500/40 dark:border-amber-500/70 dark:bg-amber-950/40'
+            : hasExpiring
+              ? 'border-amber-300/90 bg-amber-50/50 hover:border-amber-400 dark:border-amber-800/80 dark:bg-amber-950/20 dark:hover:border-amber-600'
+              : 'border-zinc-200/90 bg-white hover:border-zinc-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-zinc-700'
         }`}
       >
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center justify-between gap-2">
           <span
-            className={`h-1.5 w-1.5 rounded-full ${
+            className={`text-xs font-medium ${
               hasExpiring
-                ? 'bg-amber-500'
-                : 'bg-neutral-300 dark:bg-neutral-600'
+                ? 'text-amber-800 dark:text-amber-300'
+                : 'text-zinc-500 dark:text-zinc-400'
             }`}
-          />
-          <span>Expiring Soon</span>
+          >
+            Expiring Soon
+          </span>
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-lg ${
+              hasExpiring
+                ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
+                : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+            }`}
+          >
+            <AlertTriangle className="h-4 w-4" />
+          </span>
         </div>
         <div
-          className={`mt-1.5 text-2xl font-semibold tracking-tight tabular-nums ${
+          className={`mt-2.5 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl ${
             hasExpiring
               ? 'text-amber-700 dark:text-amber-400'
-              : 'text-neutral-900 dark:text-neutral-50'
+              : 'text-zinc-900 dark:text-zinc-50'
           }`}
         >
           {expiringCount}
         </div>
-        <p className="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
-          Within 60 days
+        <p className="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+          Within ≤ 60 days
         </p>
       </button>
 
@@ -91,33 +108,42 @@ export function DashboardSummary({
         onClick={() =>
           onSelectStatus(currentStatus === 'expired' ? 'all' : 'expired')
         }
-        className={`border-r border-neutral-200 p-4 text-left transition-colors dark:border-neutral-800 ${
+        className={`group rounded-2xl border p-4 text-left transition ${
           currentStatus === 'expired'
-            ? 'bg-neutral-100/80 dark:bg-neutral-800/70'
-            : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/40'
+            ? 'border-rose-400 bg-rose-50/60 ring-1 ring-rose-400/30 dark:border-rose-700 dark:bg-rose-950/30'
+            : 'border-zinc-200/90 bg-white hover:border-zinc-300 dark:border-zinc-800/90 dark:bg-zinc-900 dark:hover:border-zinc-700'
         }`}
       >
-        <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-rose-500 dark:bg-neutral-500" />
-          <span>Expired</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Expired
+          </span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+            <ShieldOff className="h-4 w-4" />
+          </span>
         </div>
-        <div className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-700 tabular-nums dark:text-neutral-300">
+        <div className="mt-2.5 text-2xl font-bold tracking-tight text-zinc-700 tabular-nums sm:text-3xl dark:text-zinc-300">
           {expiredCount}
         </div>
-        <p className="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+        <p className="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
           Past claim window
         </p>
       </button>
 
-      {/* Value Covered */}
-      <div className="p-4">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          Value Covered
+      {/* Total Value Covered */}
+      <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 dark:border-zinc-800/90 dark:bg-zinc-900">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Value Covered
+          </span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-400">
+            <Wallet className="h-4 w-4" />
+          </span>
         </div>
-        <div className="mt-1.5 truncate text-2xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-neutral-50">
+        <div className="mt-2.5 truncate text-2xl font-bold tracking-tight text-zinc-900 tabular-nums sm:text-3xl dark:text-zinc-50">
           {formatBDT(totalActiveValue)}
         </div>
-        <p className="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+        <p className="mt-1 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
           Active items (BDT)
         </p>
       </div>

@@ -19,9 +19,9 @@ const STATUS_TABS: {
   dotClass?: string;
 }[] = [
   { id: 'all', label: 'All' },
-  { id: 'active', label: 'Active', dotClass: 'bg-emerald-600 dark:bg-emerald-500' },
+  { id: 'active', label: 'Active', dotClass: 'bg-emerald-500' },
   { id: 'expiring', label: 'Expiring Soon', dotClass: 'bg-amber-500' },
-  { id: 'expired', label: 'Expired', dotClass: 'bg-rose-500 dark:bg-neutral-500' },
+  { id: 'expired', label: 'Expired', dotClass: 'bg-rose-500 dark:bg-zinc-500' },
 ];
 
 export function FilterBar({
@@ -39,42 +39,42 @@ export function FilterBar({
 
   return (
     <section
-      aria-label="Search and status filter"
-      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      aria-label="Filter and search warranties"
+      className="flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 sm:p-4 lg:flex-row lg:items-center dark:border-zinc-800/90 dark:bg-zinc-900"
     >
       {/* Search */}
-      <div className="relative flex-1 sm:max-w-sm">
-        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+      <div className="relative flex-1">
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
         <input
           ref={searchInputRef}
           type="text"
           value={filters.query}
           onChange={(e) => onChangeFilters({ query: e.target.value })}
-          placeholder="Search product, brand, shop, or serial..."
+          placeholder="Search by product, brand, shop, or serial/IMEI..."
           aria-label="Search warranties"
-          className="h-9 w-full rounded-md border border-neutral-200 bg-white pr-9 pl-9 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-neutral-600"
+          className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 pr-16 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-emerald-500 dark:focus:bg-zinc-950"
         />
         {filters.query ? (
           <button
             type="button"
             onClick={() => onChangeFilters({ query: '' })}
             aria-label="Clear search"
-            className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-neutral-400 transition-colors hover:text-neutral-700 dark:hover:text-neutral-200"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-zinc-400 transition hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         ) : (
-          <kbd className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[10px] text-neutral-400 sm:inline-block dark:border-neutral-700 dark:text-neutral-500">
+          <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-400 sm:inline-block dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-500">
             /
           </kbd>
         )}
       </div>
 
-      {/* Inline Status Tabs */}
+      {/* Status Tabs */}
       <div
         role="tablist"
         aria-label="Status filter"
-        className="no-scrollbar flex items-center gap-1 overflow-x-auto border-b border-neutral-200 pb-px sm:border-b-0 sm:pb-0 dark:border-neutral-800"
+        className="flex shrink-0 flex-wrap items-center gap-1 rounded-xl bg-zinc-100/90 p-1 dark:bg-zinc-950/80"
       >
         {STATUS_TABS.map((tab) => {
           const active = filters.status === tab.id;
@@ -85,10 +85,10 @@ export function FilterBar({
               type="button"
               aria-selected={active}
               onClick={() => onChangeFilters({ status: tab.id })}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:px-3 ${
                 active
-                  ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950'
-                  : 'text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
+                  ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
               }`}
             >
               {tab.dotClass && (
@@ -96,10 +96,10 @@ export function FilterBar({
               )}
               <span>{tab.label}</span>
               <span
-                className={`font-mono text-[11px] tabular-nums ${
+                className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] tabular-nums ${
                   active
-                    ? 'text-neutral-300 dark:text-neutral-600'
-                    : 'text-neutral-400 dark:text-neutral-500'
+                    ? 'bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200'
+                    : 'text-zinc-400 dark:text-zinc-500'
                 }`}
               >
                 {getTabCount(tab.id)}
