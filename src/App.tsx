@@ -116,9 +116,12 @@ export function App() {
   const {
     user,
     loading: authLoading,
-    signingIn,
+    submitting,
+    resettingPassword,
     error: authError,
-    signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
+    resetPassword,
     signOutUser,
     clearError: clearAuthError,
   } = useAuth();
@@ -415,10 +418,13 @@ export function App() {
       <>
         <AuthGate
           theme={theme}
-          signingIn={signingIn}
+          submitting={submitting}
+          resettingPassword={resettingPassword}
           error={authError}
           onToggleTheme={toggleTheme}
-          onSignIn={signInWithGoogle}
+          onSignIn={signInWithEmail}
+          onSignUp={signUpWithEmail}
+          onResetPassword={resetPassword}
           onDismissError={clearAuthError}
         />
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />

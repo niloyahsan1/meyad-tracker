@@ -19,12 +19,21 @@ interface HeaderProps {
 }
 
 function getUserInitials(user: User): string {
-  const source = user.displayName?.trim() || user.email?.trim() || 'U';
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  const displayName = user.displayName?.trim();
+  if (displayName) {
+    const parts = displayName.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return displayName.slice(0, 2).toUpperCase();
   }
-  return source.slice(0, 2).toUpperCase();
+
+  const localPart = user.email?.split('@')[0]?.trim() || 'U';
+  const segments = localPart.split(/[._-]+/).filter(Boolean);
+  if (segments.length >= 2) {
+    return `${segments[0][0]}${segments[1][0]}`.toUpperCase();
+  }
+  return localPart.slice(0, 2).toUpperCase();
 }
 
 export function Header({
@@ -39,6 +48,7 @@ export function Header({
   const [avatarError, setAvatarError] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  const hasDisplayName = Boolean(user.displayName?.trim());
   const displayName = user.displayName?.trim() || user.email?.split('@')[0] || 'Account';
   const firstName = displayName.split(/\s+/)[0] || displayName;
   const initials = getUserInitials(user);
@@ -166,13 +176,26 @@ export function Header({
                 className="absolute right-0 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg animate-fade-in dark:border-zinc-800 dark:bg-zinc-900"
               >
                 <div className="border-b border-zinc-100 px-3.5 py-3 dark:border-zinc-800">
-                  <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    {displayName}
-                  </p>
-                  {user.email && (
-                    <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-                      {user.email}
-                    </p>
+                  {hasDisplayName ? (
+                    <>
+                      <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {displayName}
+                      </p>
+                      {user.email && (
+                        <p className="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {user.email}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[10px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                        Signed in as
+                      </p>
+                      <p className="mt-0.5 truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {user.email || 'Account'}
+                      </p>
+                    </>
                   )}
                 </div>
 
