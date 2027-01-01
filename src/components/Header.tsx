@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ChevronDown,
   LogOut,
   Moon,
   Plus,
@@ -50,7 +49,6 @@ export function Header({
 
   const hasDisplayName = Boolean(user.displayName?.trim());
   const displayName = user.displayName?.trim() || user.email?.split('@')[0] || 'Account';
-  const firstName = displayName.split(/\s+/)[0] || displayName;
   const initials = getUserInitials(user);
 
   useEffect(() => {
@@ -99,24 +97,19 @@ export function Header({
             height={36}
             className="h-9 w-9 shrink-0 rounded-xl dark:invert"
           />
-          <div className="min-w-0">
-            <h1 className="truncate text-lg leading-tight font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Meyad
-            </h1>
-            <p className="hidden truncate text-[11px] font-medium text-zinc-500 sm:block dark:text-zinc-400">
-              Warranty Tracker
-            </p>
-          </div>
+          <h1 className="truncate text-lg leading-tight font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+            Meyad
+          </h1>
         </button>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleTheme}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 sm:h-10 sm:w-10 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" />
@@ -128,18 +121,11 @@ export function Header({
           <button
             type="button"
             onClick={onAddNew}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98] sm:px-3.5 sm:text-sm"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.98] sm:h-10 sm:px-4"
           >
             <Plus className="h-4 w-4" strokeWidth={2.5} />
-            <span className="hidden sm:inline">Add Warranty</span>
-            <span className="sm:hidden">Add</span>
+            <span>Add</span>
           </button>
-
-          {/* Divider */}
-          <span
-            aria-hidden="true"
-            className="mx-0.5 hidden h-5 w-px bg-zinc-200 sm:inline-block dark:bg-zinc-800"
-          />
 
           {/* User Profile Menu */}
           <div ref={menuRef} className="relative">
@@ -149,7 +135,7 @@ export function Header({
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               aria-label={`Account menu for ${displayName}`}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 sm:pr-2.5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 bg-white transition hover:bg-zinc-50 sm:h-10 sm:w-10 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800"
             >
               {user.photoURL && !avatarError ? (
                 <img
@@ -157,17 +143,13 @@ export function Header({
                   alt={displayName}
                   referrerPolicy="no-referrer"
                   onError={() => setAvatarError(true)}
-                  className="h-6 w-6 rounded-full object-cover"
+                  className="h-7 w-7 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                   {initials}
                 </span>
               )}
-              <span className="hidden max-w-[110px] truncate sm:inline">
-                {firstName}
-              </span>
-              <ChevronDown className="hidden h-3.5 w-3.5 text-zinc-400 sm:inline" />
             </button>
 
             {menuOpen && (
