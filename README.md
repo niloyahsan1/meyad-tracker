@@ -1,28 +1,28 @@
 # Meyad | Warranty Tracker
 
-**Meyad** is a minimalist, zero-backend, PWA-ready single-page web app for manually logging and tracking warranties for gadgets, home appliances, and other purchases. Everything stays private inside your browser using `localStorage`—no login, no server, and no image uploads required.
+**Meyad** is a minimalist, mobile-first, PWA-ready warranty tracker for gadgets, home appliances, and family purchases. It uses **Firebase Authentication (Email & Password)** and **Cloud Firestore** to keep every warranty privately synced in real time across all your devices.
 
 ## Key Features
 
-- **Dashboard Summary Bar:** At-a-glance counts for **Active Warranties** (with healthy vs. expiring breakdown), **Expiring Soon (`≤ 60` days)** highlighted in amber, **Expired**, and **Total Value Covered (`৳ BDT`)**.
+- **Dashboard Summary Bar:** At-a-glance counts for **Active Warranties** (with healthy vs. expiring breakdown), **Expiring Soon (`≤ 60` days)** highlighted in amber, **Expired**, and **Total Product**.
 - **Color-Coded Status & Progress Tracking:**
   - **Green** — Active (`> 60` days remaining)
   - **Amber** — Expiring Soon (`0–60` days remaining)
   - **Red / Gray** — Expired (`< 0` days remaining)
-- **Instant Search, Filter & Sort:**
+- **Instant Search & Status Filtering:**
   - Search by product name, brand/model, shop name, serial number/IMEI, invoice number, owner, or location (press `/` to focus search).
-  - Filter by **Status** tabs, **Category** (`Electronics`, `Home Appliances`, `Accessories`, `Furniture`, `Other`), and **Owner** chips (`Me`, `Home / Shared`, `Family`, plus custom family member names).
-  - Sort by **Expiring Soonest** (default), **Newest Purchase**, **Highest Price**, or **Alphabetical**.
+  - Filter instantly by status tabs (`All`, `Active`, `Expiring Soon`, `Expired`) or by clicking the summary cards.
 - **30-Second Manual Entry Form:**
   - Product name, brand/model, serial number/IMEI, category, owner (with inline `+ New member` creation), purchase date, purchase price (`৳ BDT`), warranty type (`Official Brand`, `Shop / Replacement`, `Parts Only`, `Service Warranty`), shop details, invoice/memo number, notes, and timestamped service log entries.
   - Duration quick buttons (`6 Months`, `1 Year`, `2 Years`, `3 Years`, `5 Years`, `Custom`) auto-calculate the exact expiry date with leap-year and month-end clamping.
-- **Item Detail Slide-Over & Quick Actions:**
-  - Remaining-days progress bar (e.g., *214 of 365 days left — 59% remaining*).
-  - One-tap **Copy Serial**, **Call Shop** (`tel:`), **Copy Summary** (formatted for WhatsApp/support tickets), **Add Calendar Alert (`.ics`)** set 14 days before expiry, **Edit**, and **Delete** (with confirmation dialog).
-  - Add or remove timestamped **Service Log** entries directly inside the detail panel.
-- **Data Safety & First-Load Demo:**
-  - One-click **Export JSON Backup** and **Import JSON Backup** (with strict validation and overwrite confirmation).
-  - First-load empty state offers a **Load 3 Sample Items** button and a one-click **Clear Sample Items** banner.
+- **Full-Page Item Detail View & Quick Actions:**
+  - Dedicated detail page with browser Back/Forward hash history and a remaining-days progress bar (e.g., *214 of 365 days left — 59% remaining*).
+  - One-tap **Copy Serial**, **Call Shop** (`tel:`), **Copy Summary** (formatted for WhatsApp/support tickets), **Edit**, and **Delete** (with confirmation dialog).
+  - Add or remove timestamped **Service Log** entries directly inside the detail page.
+- **Accounts, Real-Time Sync & Theming:**
+  - Email & Password **Sign In / Create Account** flow with password visibility toggle, inline **Forgot password?** reset email, and friendly error messages.
+  - Real-time cross-device sync via Firestore `onSnapshot` listeners under each user's private `users/{uid}/warranties` collection.
+  - Empty-state **Load 3 Sample Items** option with a one-click **Clear Sample Items** banner.
   - **Light / Dark mode** toggle with system-preference detection and zero-flicker pre-paint theming.
 
 ## Tech Stack
@@ -31,18 +31,52 @@
 - **Build Tool:** Vite 6
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
 - **Icons:** Lucide React
+- **Backend / Sync:** Firebase Authentication (Email & Password) & Cloud Firestore (modular Web SDK)
 - **Testing:** Vitest
 
-## Quick Start
+## Quick Start & Firebase Setup
 
-```bash
-git clone https://github.com/niloyahsan1/meyad-tracker.git
-cd meyad-tracker
-npm install
-npm run dev
-```
+1. **Clone and install dependencies:**
+   ```bash
+   git clone https://github.com/niloyahsan1/meyad-tracker.git
+   cd meyad-tracker
+   npm install
+   ```
 
-Open the local URL printed by Vite (typically `http://localhost:5173`).
+2. **Configure environment variables:**
+   ```bash
+   cp .env.example .env
+   ```
+   Fill in your Firebase Web App credentials in `.env`:
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+   - `VITE_FIREBASE_MEASUREMENT_ID` *(optional)*
+
+3. **Enable Firebase Authentication:**
+   - In the Firebase Console, open **Authentication → Sign-in method** and enable **Email/Password**.
+
+4. **Create Cloud Firestore & add security rules:**
+   - Create a Firestore database and publish per-user rules so each account can only access its own warranties:
+   ```text
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId}/warranties/{warrantyId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+     }
+   }
+   ```
+
+5. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open the local URL printed by Vite (typically `http://localhost:5173`).
 
 ## Available Scripts
 
@@ -56,16 +90,16 @@ Open the local URL printed by Vite (typically `http://localhost:5173`).
 
 ## Deployment
 
-Meyad builds to a completely static `dist/` folder and already uses `base: './'` in `vite.config.ts`, so it deploys cleanly to:
+Meyad builds to a static `dist/` folder and already uses `base: './'` in `vite.config.ts`, so it deploys cleanly to:
 
-- **Vercel:** Import the GitHub repo (framework preset: *Vite*, build command: `npm run build`, output directory: `dist`).
-- **Netlify:** Build command `npm run build`, publish directory `dist`.
+- **Vercel:** Import the GitHub repo (framework preset: *Vite*, build command: `npm run build`, output directory: `dist`) and add the `VITE_FIREBASE_*` environment variables in **Project Settings → Environment Variables**.
+- **Netlify:** Build command `npm run build`, publish directory `dist`, and add the `VITE_FIREBASE_*` environment variables in **Site configuration → Environment variables**.
 - **GitHub Pages:** Deploy the built `dist/` folder directly (relative asset paths work under any repo subpath).
 
-## Privacy & Data Safety
+## Privacy & Data Security
 
-All warranties, custom family member names, service logs, and theme preferences are stored exclusively in your browser's `localStorage`. There is no backend, no user account, and no analytics/telemetry. Use the **Export** button regularly to save a JSON backup file so you can restore your data if you switch devices or clear browser storage.
+Each signed-in user's warranties and service logs are isolated under `users/{uid}/warranties` in Cloud Firestore and protected by Firebase Authentication and Firestore security rules. Only the UI theme preference (`meyad_theme`) is stored locally in `localStorage`.
 
 ## Local Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for instructions on setting up this repository on another PC, project structure, architecture conventions, customization recipes, and the test/Git workflow.
+See [DEVELOPMENT.md](DEVELOPMENT.md) for additional setup notes, project structure, and the test/Git workflow.
