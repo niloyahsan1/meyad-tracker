@@ -190,18 +190,6 @@ export function Header({
               </div>
             )}
           </div>
-
-          {/* Direct Sign Out button on larger screens */}
-          <button
-            type="button"
-            onClick={handleSignOutClick}
-            title="Sign out"
-            aria-label="Sign out"
-            className="hidden h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 sm:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-rose-900/70 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Sign Out</span>
-          </button>
         </div>
       </div>
     </header>
