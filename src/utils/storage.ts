@@ -10,17 +10,12 @@ import {
   type WarrantyItem,
   type WarrantyType,
 } from '../types/warranty';
-import { getTodayDateString, isValidDateString } from './dates';
+import { getTodayDateString, getWarrantyMetrics, isValidDateString } from './dates';
 import { generateId } from './format';
 
-export const ITEMS_STORAGE_KEY = 'meyad_items_v1';
-export const OWNERS_STORAGE_KEY = 'meyad_owners_v1';
+export const LEGACY_ITEMS_STORAGE_KEY = 'meyad_items_v1';
+export const LEGACY_OWNERS_STORAGE_KEY = 'meyad_owners_v1';
 export const THEME_STORAGE_KEY = 'meyad_theme';
-
-export interface LoadedItemsResult {
-  initialized: boolean;
-  items: WarrantyItem[];
-}
 
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
@@ -55,7 +50,7 @@ function normalizeServiceLogs(raw: unknown): ServiceLogEntry[] {
     .filter((entry) => entry.note.length > 0);
 }
 
-function normalizeItem(raw: unknown, index: number): WarrantyItem {
+function normalizeItem(raw: unknown, index: number, idFallback?: string): WarrantyItem {
   if (!raw || typeof raw !== 'object') {
     throw new Error(`Item #${index + 1} is not a valid object.`);
   }
@@ -86,7 +81,7 @@ function normalizeItem(raw: unknown, index: number): WarrantyItem {
   const owner = asString(obj.owner).trim() || DEFAULT_OWNERS[0];
 
   return {
-    id: asString(obj.id).trim() || generateId(),
+    id: asString(obj.id).trim() || idFallback || generateId(),
     name,
     brandModel: asString(obj.brandModel).trim(),
     serialNumber: asString(obj.serialNumber).trim(),
@@ -109,6 +104,66 @@ function normalizeItem(raw: unknown, index: number): WarrantyItem {
   };
 }
 
+export function normalizeWarrantyDoc(
+  raw: unknown,
+  docId: string
+): WarrantyItem | null {
+  try {
+    return normalizeItem(raw, 0, docId);
+  } catch {
+    return null;
+  }
+}
+
+export function serializeWarrantyForFirestore(
+  item: WarrantyItem
+): Record<string, unknown> {
+  const { status } = getWarrantyMetrics(item.purchaseDate, item.expiryDate);
+
+  const payload: Record<string, unknown> = {
+    id: item.id,
+    name: item.name,
+    brandModel: item.brandModel,
+    serialNumber: item.serialNumber,
+    category: item.category,
+    owner: item.owner,
+    purchaseDate: item.purchaseDate,
+    price: item.price,
+    durationPreset: item.durationPreset,
+    expiryDate: item.expiryDate,
+    warrantyType: item.warrantyType,
+    shopName: item.shopName,
+    shopLocation: item.shopLocation,
+    shopPhone: item.shopPhone,
+    invoiceNumber: item.invoiceNumber,
+    notes: item.notes,
+    serviceLogs: item.serviceLogs.map((log) => ({
+      id: log.id,
+      date: log.date,
+      note: log.note,
+    })),
+    status,
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+  };
+
+  if (item.isSample === true) {
+    payload.isSample = true;
+  }
+
+  return payload;
+}
+
+export function clearLegacyLocalCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(LEGACY_ITEMS_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_OWNERS_STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors cleanly
+  }
+}
+
 export function normalizeCustomOwners(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const defaultSet = new Set<string>(DEFAULT_OWNERS.map((o) => o.toLowerCase()));
@@ -125,56 +180,6 @@ export function normalizeCustomOwners(raw: unknown): string[] {
     result.push(trimmed);
   }
   return result;
-}
-
-export function loadStoredItems(): LoadedItemsResult {
-  try {
-    const raw = localStorage.getItem(ITEMS_STORAGE_KEY);
-    if (raw === null) {
-      return { initialized: false, items: [] };
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return { initialized: true, items: [] };
-    }
-    const items: WarrantyItem[] = [];
-    for (let i = 0; i < parsed.length; i++) {
-      try {
-        items.push(normalizeItem(parsed[i], i));
-      } catch {
-        // Skip corrupted entries while preserving valid ones
-      }
-    }
-    return { initialized: true, items };
-  } catch {
-    return { initialized: false, items: [] };
-  }
-}
-
-export function saveStoredItems(items: WarrantyItem[]): void {
-  try {
-    localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // Ignore storage quota errors cleanly
-  }
-}
-
-export function loadCustomOwners(): string[] {
-  try {
-    const raw = localStorage.getItem(OWNERS_STORAGE_KEY);
-    if (!raw) return [];
-    return normalizeCustomOwners(JSON.parse(raw));
-  } catch {
-    return [];
-  }
-}
-
-export function saveCustomOwners(owners: string[]): void {
-  try {
-    localStorage.setItem(OWNERS_STORAGE_KEY, JSON.stringify(owners));
-  } catch {
-    // Ignore storage quota errors cleanly
-  }
 }
 
 export function createBackupJson(

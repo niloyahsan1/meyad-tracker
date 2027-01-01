@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createBackupJson, parseAndValidateBackup } from './storage';
+import {
+  createBackupJson,
+  normalizeWarrantyDoc,
+  parseAndValidateBackup,
+  serializeWarrantyForFirestore,
+} from './storage';
 import type { WarrantyItem } from '../types/warranty';
 
 const sampleItem: WarrantyItem = {
@@ -55,5 +60,40 @@ describe('storage backup validation', () => {
         })
       )
     ).toThrow(/invalid purchase date/i);
+  });
+});
+
+describe('Firestore warranty serialization and normalization', () => {
+  it('serializes all fields without undefined values and preserves status', () => {
+    const payload = serializeWarrantyForFirestore(sampleItem);
+
+    expect(Object.values(payload).every((value) => value !== undefined)).toBe(true);
+    expect('isSample' in payload).toBe(false);
+    expect(['active', 'expiring', 'expired']).toContain(payload.status);
+    expect(payload.name).toBe('LG Inverter AC');
+    expect(payload.owner).toBe('Parents');
+    expect(payload.shopPhone).toBe('01711000000');
+
+    const samplePayload = serializeWarrantyForFirestore({
+      ...sampleItem,
+      isSample: true,
+    });
+    expect(samplePayload.isSample).toBe(true);
+  });
+
+  it('normalizes valid Firestore docs and returns null for malformed docs', () => {
+    const payload = serializeWarrantyForFirestore(sampleItem);
+    const restored = normalizeWarrantyDoc(payload, 'doc-override');
+
+    expect(restored).not.toBeNull();
+    expect(restored?.id).toBe('w-1');
+    expect(restored?.serviceLogs).toHaveLength(1);
+
+    const withoutId = { ...payload };
+    delete withoutId.id;
+    const restoredFallbackId = normalizeWarrantyDoc(withoutId, 'doc-123');
+    expect(restoredFallbackId?.id).toBe('doc-123');
+
+    expect(normalizeWarrantyDoc({ name: '' }, 'bad-doc')).toBeNull();
   });
 });
