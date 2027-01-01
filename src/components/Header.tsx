@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
-  Download,
   LogOut,
   Moon,
   Plus,
   Sun,
-  Upload,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { ThemeMode } from '../hooks/useTheme';
@@ -14,12 +12,9 @@ import type { ThemeMode } from '../hooks/useTheme';
 interface HeaderProps {
   theme: ThemeMode;
   user: User;
-  hasItems: boolean;
   onToggleTheme: () => void;
   onAddNew: () => void;
   onLogoClick: () => void;
-  onExportBackup: () => void;
-  onImportBackupFile: (file: File) => void;
   onSignOut: () => void;
 }
 
@@ -35,18 +30,14 @@ function getUserInitials(user: User): string {
 export function Header({
   theme,
   user,
-  hasItems,
   onToggleTheme,
   onAddNew,
   onLogoClick,
-  onExportBackup,
-  onImportBackupFile,
   onSignOut,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const displayName = user.displayName?.trim() || user.email?.split('@')[0] || 'Account';
   const firstName = displayName.split(/\s+/)[0] || displayName;
@@ -75,24 +66,6 @@ export function Header({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [menuOpen]);
-
-  const handleTriggerImport = () => {
-    setMenuOpen(false);
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (file) {
-      onImportBackupFile(file);
-    }
-  };
-
-  const handleExportClick = () => {
-    setMenuOpen(false);
-    onExportBackup();
-  };
 
   const handleSignOutClick = () => {
     setMenuOpen(false);
@@ -126,42 +99,8 @@ export function Header({
           </div>
         </button>
 
-        {/* Hidden JSON Import File Input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          onChange={handleFileChange}
-          className="hidden"
-          aria-hidden="true"
-        />
-
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Desktop Backup Buttons */}
-          <button
-            type="button"
-            onClick={handleExportClick}
-            disabled={!hasItems}
-            title={hasItems ? 'Export JSON backup' : 'No warranties to export'}
-            aria-label="Export JSON backup"
-            className="hidden h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-45 md:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Export</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleTriggerImport}
-            title="Import JSON backup"
-            aria-label="Import JSON backup"
-            className="hidden h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 md:inline-flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">Import</span>
-          </button>
-
           <button
             type="button"
             onClick={onToggleTheme}
@@ -238,29 +177,6 @@ export function Header({
                 </div>
 
                 <div className="p-1.5">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleExportClick}
-                    disabled={!hasItems}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-45 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                  >
-                    <Download className="h-3.5 w-3.5 text-zinc-400" />
-                    <span>Export JSON Backup</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleTriggerImport}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                  >
-                    <Upload className="h-3.5 w-3.5 text-zinc-400" />
-                    <span>Import JSON Backup</span>
-                  </button>
-
-                  <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-
                   <button
                     type="button"
                     role="menuitem"

@@ -74,13 +74,6 @@ export type WarrantyFormValues = Omit<
   'id' | 'createdAt' | 'updatedAt' | 'isSample'
 >;
 
-export interface MeyadBackupData {
-  version: 1;
-  exportedAt: string;
-  owners: string[];
-  items: WarrantyItem[];
-}
-
 export interface FilterState {
   owner: string; // 'All' or exact owner name
   category: 'All' | WarrantyCategory;

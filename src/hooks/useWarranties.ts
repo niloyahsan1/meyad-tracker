@@ -355,56 +355,6 @@ export function useWarranties(uid: string | null) {
     }
   }, [requireContext, items]);
 
-  const replaceFromBackup = useCallback(
-    async (
-      nextItems: WarrantyItem[],
-      nextCustomOwners: string[]
-    ): Promise<void> => {
-      const { userId, firestore } = requireContext();
-
-      const nextIds = new Set(nextItems.map((item) => item.id));
-      const idsToDelete = items
-        .map((item) => item.id)
-        .filter((id) => !nextIds.has(id));
-
-      type BatchOp =
-        | { type: 'delete'; id: string }
-        | { type: 'set'; item: WarrantyItem };
-
-      const ops: BatchOp[] = [
-        ...idsToDelete.map((id): BatchOp => ({ type: 'delete', id })),
-        ...nextItems.map((item): BatchOp => ({ type: 'set', item })),
-      ];
-
-      try {
-        for (let i = 0; i < ops.length; i += BATCH_CHUNK_SIZE) {
-          const batch = writeBatch(firestore);
-          const chunk = ops.slice(i, i + BATCH_CHUNK_SIZE);
-          for (const op of chunk) {
-            if (op.type === 'delete') {
-              batch.delete(doc(firestore, 'users', userId, 'warranties', op.id));
-            } else {
-              batch.set(
-                doc(firestore, 'users', userId, 'warranties', op.item.id),
-                serializeWarrantyForFirestore(op.item)
-              );
-            }
-          }
-          await withWriteTimeout(batch.commit());
-        }
-        setSessionOwners(normalizeCustomOwners(nextCustomOwners));
-      } catch (err) {
-        throw new Error(
-          formatFirestoreError(
-            err,
-            'Failed to import backup into the cloud. Please try again.'
-          )
-        );
-      }
-    },
-    [requireContext, items]
-  );
-
   return {
     items,
     allOwners,
@@ -421,6 +371,5 @@ export function useWarranties(uid: string | null) {
     addCustomOwner,
     loadSamples,
     clearSamples,
-    replaceFromBackup,
   };
 }

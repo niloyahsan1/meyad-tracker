@@ -4,7 +4,6 @@ import {
   WARRANTY_CATEGORIES,
   WARRANTY_TYPES,
   type DurationPreset,
-  type MeyadBackupData,
   type ServiceLogEntry,
   type WarrantyCategory,
   type WarrantyItem,
@@ -180,75 +179,4 @@ export function normalizeCustomOwners(raw: unknown): string[] {
     result.push(trimmed);
   }
   return result;
-}
-
-export function createBackupJson(
-  items: WarrantyItem[],
-  customOwners: string[]
-): string {
-  const payload: MeyadBackupData = {
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    owners: normalizeCustomOwners(customOwners),
-    items,
-  };
-  return JSON.stringify(payload, null, 2);
-}
-
-export function downloadBackupJson(
-  items: WarrantyItem[],
-  customOwners: string[]
-): void {
-  const json = createBackupJson(items, customOwners);
-  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `meyad-backup-${getTodayDateString()}.json`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-export function parseAndValidateBackup(rawText: string): {
-  items: WarrantyItem[];
-  customOwners: string[];
-} {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    throw new Error('The selected file is not valid JSON.');
-  }
-
-  let rawItems: unknown;
-  let rawOwners: unknown = [];
-
-  if (Array.isArray(parsed)) {
-    rawItems = parsed;
-  } else if (parsed && typeof parsed === 'object') {
-    const obj = parsed as Record<string, unknown>;
-    if (!Array.isArray(obj.items)) {
-      throw new Error('Backup JSON must contain an "items" array.');
-    }
-    rawItems = obj.items;
-    rawOwners = obj.owners ?? [];
-  } else {
-    throw new Error('Unrecognized backup file format.');
-  }
-
-  const items = (rawItems as unknown[]).map((entry, idx) =>
-    normalizeItem(entry, idx)
-  );
-
-  // Collect custom owners declared in backup + any custom owner referenced by items
-  const inferredOwners = items.map((item) => item.owner);
-  const declaredOwners = Array.isArray(rawOwners) ? rawOwners : [];
-  const customOwners = normalizeCustomOwners([
-    ...declaredOwners,
-    ...inferredOwners,
-  ]);
-
-  return { items, customOwners };
 }

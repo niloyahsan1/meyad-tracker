@@ -34,7 +34,6 @@ import {
   sortWarranties,
 } from './utils/filterSort';
 import { buildItemSummary } from './utils/format';
-import { downloadBackupJson, parseAndValidateBackup } from './utils/storage';
 
 const INITIAL_FILTERS: FilterState = {
   owner: 'All',
@@ -44,12 +43,6 @@ const INITIAL_FILTERS: FilterState = {
 };
 
 const ITEM_HASH_PREFIX = '#/item/';
-
-interface PendingImportBackup {
-  fileName: string;
-  items: WarrantyItem[];
-  customOwners: string[];
-}
 
 function getItemIdFromHash(): string | null {
   if (typeof window === 'undefined') return null;
@@ -133,7 +126,6 @@ export function App() {
   const {
     items,
     allOwners,
-    customOwners,
     loading: warrantiesLoading,
     error: syncError,
     hasSampleItems,
@@ -146,7 +138,6 @@ export function App() {
     addCustomOwner,
     loadSamples,
     clearSamples,
-    replaceFromBackup,
   } = useWarranties(user?.uid ?? null);
 
   const [todayStr] = useState(() => getTodayDateString());
@@ -161,10 +152,6 @@ export function App() {
   const [deleting, setDeleting] = useState(false);
 
   const [sampleBusy, setSampleBusy] = useState(false);
-  const [importPending, setImportPending] = useState<PendingImportBackup | null>(
-    null
-  );
-  const [importing, setImporting] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -358,62 +345,6 @@ export function App() {
     [addCustomOwner, showToast]
   );
 
-  const handleExportBackup = useCallback(() => {
-    if (items.length === 0) {
-      showToast('No warranties to export yet', 'info');
-      return;
-    }
-    try {
-      downloadBackupJson(items, customOwners);
-      showToast(`Exported ${items.length} ${items.length === 1 ? 'warranty' : 'warranties'} to JSON`);
-    } catch {
-      showToast('Unable to export backup JSON', 'error');
-    }
-  }, [items, customOwners, showToast]);
-
-  const handleImportBackupFile = useCallback(
-    async (file: File) => {
-      try {
-        const text = await file.text();
-        const parsed = parseAndValidateBackup(text);
-        setImportPending({
-          fileName: file.name,
-          items: parsed.items,
-          customOwners: parsed.customOwners,
-        });
-      } catch (err) {
-        showToast(
-          err instanceof Error ? err.message : 'Invalid backup JSON file',
-          'error'
-        );
-      }
-    },
-    [showToast]
-  );
-
-  const handleConfirmImport = useCallback(async () => {
-    if (!importPending || importing) return;
-    setImporting(true);
-    try {
-      await replaceFromBackup(importPending.items, importPending.customOwners);
-      handleBackToList();
-      setFilters(INITIAL_FILTERS);
-      showToast(
-        `Imported ${importPending.items.length} ${
-          importPending.items.length === 1 ? 'warranty' : 'warranties'
-        } to your cloud account`
-      );
-      setImportPending(null);
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Failed to import backup',
-        'error'
-      );
-    } finally {
-      setImporting(false);
-    }
-  }, [importPending, importing, replaceFromBackup, handleBackToList, showToast]);
-
   const handleSignOut = useCallback(async () => {
     try {
       await signOutUser();
@@ -421,7 +352,6 @@ export function App() {
       setFormOpen(false);
       setEditingItem(null);
       setDeleteTarget(null);
-      setImportPending(null);
       handleBackToList();
       showToast('Signed out', 'info');
     } catch (err) {
@@ -447,8 +377,6 @@ export function App() {
       if (e.key === 'Escape') {
         if (deleteTarget && !deleting) {
           setDeleteTarget(null);
-        } else if (importPending && !importing) {
-          setImportPending(null);
         } else if (!formOpen && selectedItemId && !isTyping) {
           handleBackToList();
         }
@@ -460,7 +388,6 @@ export function App() {
         !formOpen &&
         !selectedItemId &&
         !deleteTarget &&
-        !importPending &&
         !isTyping
       ) {
         e.preventDefault();
@@ -476,8 +403,6 @@ export function App() {
     selectedItemId,
     deleteTarget,
     deleting,
-    importPending,
-    importing,
     handleBackToList,
   ]);
 
@@ -506,12 +431,9 @@ export function App() {
       <Header
         theme={theme}
         user={user}
-        hasItems={items.length > 0}
         onToggleTheme={toggleTheme}
         onAddNew={handleOpenAdd}
         onLogoClick={handleLogoClick}
-        onExportBackup={handleExportBackup}
-        onImportBackupFile={handleImportBackupFile}
         onSignOut={handleSignOut}
       />
 
@@ -676,25 +598,6 @@ export function App() {
           busy={deleting}
           onConfirm={handleConfirmDelete}
           onCancel={() => setDeleteTarget(null)}
-        />
-      )}
-
-      {/* Import Backup Confirmation */}
-      {importPending && (
-        <ConfirmDialog
-          title={`Import ${importPending.items.length} ${
-            importPending.items.length === 1 ? 'warranty' : 'warranties'
-          }?`}
-          description={`Importing "${importPending.fileName}" will replace the warranties currently synced in your account with the ${
-            importPending.items.length
-          } ${
-            importPending.items.length === 1 ? 'record' : 'records'
-          } from this backup file.`}
-          confirmLabel={importing ? 'Importing…' : 'Replace & Import'}
-          tone="warning"
-          busy={importing}
-          onConfirm={handleConfirmImport}
-          onCancel={() => setImportPending(null)}
         />
       )}
 
