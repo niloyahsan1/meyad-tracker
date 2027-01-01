@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, UserPlus, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Loader2, Plus, UserPlus, X } from 'lucide-react';
 import {
   DURATION_PRESETS,
   WARRANTY_CATEGORIES,
@@ -21,7 +21,7 @@ import { formatDisplayDate, generateId } from '../utils/format';
 interface WarrantyFormModalProps {
   editingItem: WarrantyItem | null;
   owners: string[];
-  onSave: (values: WarrantyFormValues, existingId?: string) => void;
+  onSave: (values: WarrantyFormValues, existingId?: string) => Promise<void>;
   onAddOwner: (name: string) => void;
   onClose: () => void;
 }
@@ -74,6 +74,18 @@ export function WarrantyFormModal({
   const [newLogDate, setNewLogDate] = useState(today);
   const [newLogNote, setNewLogNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [saving, onClose]);
 
   const handlePurchaseDateChange = (nextDate: string) => {
     setPurchaseDate(nextDate);
@@ -113,23 +125,29 @@ export function WarrantyFormModal({
     setNewLogNote('');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
+
     const trimmedName = name.trim();
     if (!trimmedName) {
       setError('Please enter a product name.');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (!isValidDateString(purchaseDate)) {
       setError('Please select a valid purchase date.');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (!isValidDateString(expiryDate)) {
       setError('Please select a valid expiry date.');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (expiryDate < purchaseDate) {
       setError('Expiry date cannot be earlier than the purchase date.');
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -138,6 +156,7 @@ export function WarrantyFormModal({
       const parsed = Number(priceInput.replace(/,/g, ''));
       if (!Number.isFinite(parsed) || parsed < 0) {
         setError('Please enter a valid non-negative purchase price.');
+        scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       price = Math.round(parsed);
@@ -154,27 +173,39 @@ export function WarrantyFormModal({
     }
 
     setError(null);
-    onSave(
-      {
-        name: trimmedName,
-        brandModel: brandModel.trim(),
-        serialNumber: serialNumber.trim(),
-        category,
-        owner: owner.trim() || 'Me',
-        purchaseDate,
-        price,
-        durationPreset,
-        expiryDate,
-        warrantyType,
-        shopName: shopName.trim(),
-        shopLocation: shopLocation.trim(),
-        shopPhone: shopPhone.trim(),
-        invoiceNumber: invoiceNumber.trim(),
-        notes: notes.trim(),
-        serviceLogs: finalLogs,
-      },
-      editingItem?.id
-    );
+    setSaving(true);
+    try {
+      await onSave(
+        {
+          name: trimmedName,
+          brandModel: brandModel.trim(),
+          serialNumber: serialNumber.trim(),
+          category,
+          owner: owner.trim() || 'Me',
+          purchaseDate,
+          price,
+          durationPreset,
+          expiryDate,
+          warrantyType,
+          shopName: shopName.trim(),
+          shopLocation: shopLocation.trim(),
+          shopPhone: shopPhone.trim(),
+          invoiceNumber: invoiceNumber.trim(),
+          notes: notes.trim(),
+          serviceLogs: finalLogs,
+        },
+        editingItem?.id
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to save warranty right now. Your input has been kept — please try again.'
+      );
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const inputClass =
@@ -189,7 +220,9 @@ export function WarrantyFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="warranty-form-title"
-      onClick={onClose}
+      onClick={() => {
+        if (!saving) onClose();
+      }}
     >
       <div
         className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl animate-modal-in dark:border-zinc-800 dark:bg-zinc-900"
@@ -205,14 +238,15 @@ export function WarrantyFormModal({
               {editingItem ? 'Edit Warranty' : 'Add Warranty'}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Quick 30-second log — stored locally on your device.
+              Quick 30-second log — synced across your devices.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
+            disabled={saving}
             aria-label="Close form"
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -220,7 +254,7 @@ export function WarrantyFormModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          <div ref={scrollContainerRef} className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
             {error && (
               <div
                 role="alert"
@@ -622,15 +656,24 @@ export function WarrantyFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              disabled={saving}
+              className="inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700"
+              disabled={saving}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-65"
             >
-              {editingItem ? 'Save Changes' : 'Save Warranty'}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>
+                {saving
+                  ? 'Saving…'
+                  : editingItem
+                    ? 'Save Changes'
+                    : 'Save Warranty'}
+              </span>
             </button>
           </div>
         </form>

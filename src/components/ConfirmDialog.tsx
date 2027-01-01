@@ -1,10 +1,11 @@
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, Loader2, X } from 'lucide-react';
 
 interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel: string;
   tone?: 'danger' | 'warning';
+  busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -14,6 +15,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   tone = 'danger',
+  busy = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -23,7 +25,9 @@ export function ConfirmDialog({
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      onClick={onCancel}
+      onClick={() => {
+        if (!busy) onCancel();
+      }}
     >
       <div
         className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl animate-modal-in dark:border-zinc-800 dark:bg-zinc-900"
@@ -55,8 +59,9 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
+            disabled={busy}
             aria-label="Close confirmation dialog"
-            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
             <X className="h-4 w-4" />
           </button>
@@ -66,20 +71,23 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-3.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            disabled={busy}
+            className="inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-3.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`inline-flex h-9 items-center rounded-lg px-4 text-xs font-semibold text-white transition ${
+            disabled={busy}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-65 ${
               tone === 'danger'
                 ? 'bg-rose-600 hover:bg-rose-700'
                 : 'bg-amber-600 hover:bg-amber-700'
             }`}
           >
-            {confirmLabel}
+            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            <span>{confirmLabel}</span>
           </button>
         </div>
       </div>

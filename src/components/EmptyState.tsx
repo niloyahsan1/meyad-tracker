@@ -1,7 +1,8 @@
-import { Plus, RotateCcw, SearchX, ShieldCheck, Sparkles } from 'lucide-react';
+import { Loader2, Plus, RotateCcw, SearchX, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface EmptyStateProps {
   mode: 'empty-db' | 'empty-filter';
+  loadingSamples?: boolean;
   onAddNew: () => void;
   onLoadSamples: () => void;
   onClearFilters: () => void;
@@ -9,6 +10,7 @@ interface EmptyStateProps {
 
 export function EmptyState({
   mode,
+  loadingSamples = false,
   onAddNew,
   onLoadSamples,
   onClearFilters,
@@ -47,7 +49,7 @@ export function EmptyState({
       </h2>
       <p className="mt-1.5 max-w-md text-sm text-zinc-500 dark:text-zinc-400">
         Log gadgets, home appliances, and family purchases in seconds. Everything
-        stays private inside your browser with zero login required.
+        stays privately synced across all your devices.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
         <button
@@ -61,10 +63,15 @@ export function EmptyState({
         <button
           type="button"
           onClick={onLoadSamples}
-          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 text-sm font-medium text-zinc-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+          disabled={loadingSamples}
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 text-sm font-medium text-zinc-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
         >
-          <Sparkles className="h-4 w-4" />
-          <span>Load 3 Sample Items</span>
+          {loadingSamples ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
+          <span>{loadingSamples ? 'Loading Samples…' : 'Load 3 Sample Items'}</span>
         </button>
       </div>
     </div>

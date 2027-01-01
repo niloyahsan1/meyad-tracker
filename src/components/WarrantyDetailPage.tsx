@@ -7,6 +7,7 @@ import {
   Copy,
   Edit3,
   FileText,
+  Loader2,
   MapPin,
   Phone,
   Plus,
@@ -31,8 +32,8 @@ interface WarrantyDetailPageProps {
   onDelete: (item: WarrantyItem) => void;
   onCopySerial: (serial: string) => void;
   onCopySummary: (item: WarrantyItem) => void;
-  onAddServiceLog: (itemId: string, entry: Omit<ServiceLogEntry, 'id'>) => void;
-  onDeleteServiceLog: (itemId: string, logId: string) => void;
+  onAddServiceLog: (itemId: string, entry: Omit<ServiceLogEntry, 'id'>) => Promise<void>;
+  onDeleteServiceLog: (itemId: string, logId: string) => Promise<void>;
 }
 
 export function WarrantyDetailPage({
@@ -50,6 +51,9 @@ export function WarrantyDetailPage({
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [logDate, setLogDate] = useState(() => getTodayDateString());
   const [logNote, setLogNote] = useState('');
+  const [addingLog, setAddingLog] = useState(false);
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
+  const [logError, setLogError] = useState<string | null>(null);
 
   const metrics = getWarrantyMetrics(item.purchaseDate, item.expiryDate, todayStr);
   const telHref = sanitizePhoneForTel(item.shopPhone);
@@ -99,15 +103,41 @@ export function WarrantyDetailPage({
     window.setTimeout(() => setCopiedSummary(false), 1600);
   };
 
-  const handleAddLog = (e: React.FormEvent) => {
+  const handleAddLog = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = logNote.trim();
-    if (!trimmed) return;
-    onAddServiceLog(item.id, {
-      date: logDate || getTodayDateString(),
-      note: trimmed,
-    });
-    setLogNote('');
+    if (!trimmed || addingLog) return;
+
+    setLogError(null);
+    setAddingLog(true);
+    try {
+      await onAddServiceLog(item.id, {
+        date: logDate || getTodayDateString(),
+        note: trimmed,
+      });
+      setLogNote('');
+    } catch (err) {
+      setLogError(
+        err instanceof Error ? err.message : 'Unable to save service log right now.'
+      );
+    } finally {
+      setAddingLog(false);
+    }
+  };
+
+  const handleDeleteLog = async (logId: string) => {
+    if (deletingLogId) return;
+    setLogError(null);
+    setDeletingLogId(logId);
+    try {
+      await onDeleteServiceLog(item.id, logId);
+    } catch (err) {
+      setLogError(
+        err instanceof Error ? err.message : 'Unable to remove service log right now.'
+      );
+    } finally {
+      setDeletingLogId(null);
+    }
   };
 
   return (
@@ -312,11 +342,20 @@ export function WarrantyDetailPage({
             </h3>
 
             <form onSubmit={handleAddLog} className="mt-3.5 space-y-2">
+              {logError && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300"
+                >
+                  {logError}
+                </div>
+              )}
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="date"
                   value={logDate}
                   onChange={(e) => setLogDate(e.target.value)}
+                  disabled={addingLog}
                   aria-label="Service log date"
                   className="h-9 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs text-zinc-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none sm:w-36 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200"
                 />
@@ -324,17 +363,22 @@ export function WarrantyDetailPage({
                   type="text"
                   value={logNote}
                   onChange={(e) => setLogNote(e.target.value)}
+                  disabled={addingLog}
                   placeholder="e.g. Sent for servicing, ticket #4412"
                   aria-label="Service log note"
                   className="h-9 flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
                 />
                 <button
                   type="submit"
-                  disabled={!logNote.trim()}
+                  disabled={!logNote.trim() || addingLog}
                   className="inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-zinc-900 px-3.5 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add</span>
+                  {addingLog ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  <span>{addingLog ? 'Saving…' : 'Add'}</span>
                 </button>
               </div>
             </form>
@@ -356,12 +400,17 @@ export function WarrantyDetailPage({
                     </div>
                     <button
                       type="button"
-                      onClick={() => onDeleteServiceLog(item.id, entry.id)}
+                      onClick={() => handleDeleteLog(entry.id)}
+                      disabled={deletingLogId === entry.id}
                       title="Delete log entry"
                       aria-label="Delete service log entry"
-                      className="shrink-0 rounded-md p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                      className="shrink-0 rounded-md p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      {deletingLogId === entry.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <X className="h-3.5 w-3.5" />
+                      )}
                     </button>
                   </li>
                 ))}
