@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Plus, UserPlus, X } from 'lucide-react';
+import {
+  Camera,
+  CheckCircle2,
+  Loader2,
+  Plus,
+  Sparkles,
+  Upload,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import {
   DURATION_PRESETS,
   WARRANTY_CATEGORIES,
@@ -17,6 +26,11 @@ import {
   isValidDateString,
 } from '../utils/dates';
 import { formatDisplayDate, generateId } from '../utils/format';
+import {
+  analyzeReceiptImage,
+  isGroqConfigured,
+  type ExtractedReceiptData,
+} from '../utils/receiptScanner';
 
 interface WarrantyFormModalProps {
   editingItem: WarrantyItem | null;
@@ -75,17 +89,155 @@ export function WarrantyFormModal({
   const [newLogNote, setNewLogNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [scanSummary, setScanSummary] = useState<string | null>(null);
+  const [receiptPreviewUrl, setReceiptPreviewUrl] = useState<string | null>(null);
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (receiptPreviewUrl) {
+        URL.revokeObjectURL(receiptPreviewUrl);
+      }
+    };
+  }, [receiptPreviewUrl]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) {
+      if (e.key === 'Escape' && !saving && !scanning) {
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [saving, onClose]);
+  }, [saving, scanning, onClose]);
+
+  const applyExtractedData = (extracted: ExtractedReceiptData): number => {
+    let filledCount = 0;
+
+    if (extracted.name) {
+      setName(extracted.name);
+      filledCount += 1;
+    }
+    if (extracted.brandModel) {
+      setBrandModel(extracted.brandModel);
+      filledCount += 1;
+    }
+    if (extracted.serialNumber) {
+      setSerialNumber(extracted.serialNumber);
+      filledCount += 1;
+    }
+    if (extracted.category) {
+      setCategory(extracted.category);
+      filledCount += 1;
+    }
+    if (extracted.price !== undefined) {
+      setPriceInput(String(extracted.price));
+      filledCount += 1;
+    }
+    if (extracted.warrantyType) {
+      setWarrantyType(extracted.warrantyType);
+      filledCount += 1;
+    }
+    if (extracted.shopName) {
+      setShopName(extracted.shopName);
+      filledCount += 1;
+    }
+    if (extracted.shopLocation) {
+      setShopLocation(extracted.shopLocation);
+      filledCount += 1;
+    }
+    if (extracted.shopPhone) {
+      setShopPhone(extracted.shopPhone);
+      filledCount += 1;
+    }
+    if (extracted.invoiceNumber) {
+      setInvoiceNumber(extracted.invoiceNumber);
+      filledCount += 1;
+    }
+    if (extracted.notes) {
+      setNotes(extracted.notes);
+      filledCount += 1;
+    }
+
+    if (extracted.purchaseDate) {
+      setPurchaseDate(extracted.purchaseDate);
+      filledCount += 1;
+    }
+    if (extracted.durationPreset) {
+      setDurationPreset(extracted.durationPreset);
+      filledCount += 1;
+    }
+
+    if (extracted.expiryDate) {
+      setExpiryDate(extracted.expiryDate);
+      filledCount += 1;
+    } else if (extracted.purchaseDate) {
+      const effectivePreset = extracted.durationPreset ?? durationPreset;
+      if (effectivePreset !== 'custom' && isValidDateString(extracted.purchaseDate)) {
+        setExpiryDate(calculateExpiryDate(extracted.purchaseDate, effectivePreset));
+      }
+    } else if (
+      extracted.durationPreset &&
+      extracted.durationPreset !== 'custom' &&
+      isValidDateString(purchaseDate)
+    ) {
+      setExpiryDate(calculateExpiryDate(purchaseDate, extracted.durationPreset));
+    }
+
+    return filledCount;
+  };
+
+  const handleReceiptFileSelected = async (file: File) => {
+    if (scanning || saving) return;
+
+    setScanError(null);
+    setScanSummary(null);
+    setError(null);
+
+    const previewUrl = URL.createObjectURL(file);
+    setReceiptPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return previewUrl;
+    });
+
+    setScanning(true);
+    try {
+      const extracted = await analyzeReceiptImage(file);
+      const filledCount = applyExtractedData(extracted);
+      if (filledCount === 0) {
+        setScanError(
+          'No clear warranty details were found on this photo. Try a closer, well-lit image.'
+        );
+      } else {
+        setScanSummary(
+          `Auto-filled ${filledCount} ${
+            filledCount === 1 ? 'field' : 'fields'
+          } from receipt — review before saving.`
+        );
+      }
+    } catch (err) {
+      setScanError(
+        err instanceof Error
+          ? err.message
+          : 'Could not analyze receipt right now. Please try again.'
+      );
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleReceiptInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) {
+      void handleReceiptFileSelected(file);
+    }
+  };
 
   const handlePurchaseDateChange = (nextDate: string) => {
     setPurchaseDate(nextDate);
@@ -221,7 +373,7 @@ export function WarrantyFormModal({
       aria-modal="true"
       aria-labelledby="warranty-form-title"
       onClick={() => {
-        if (!saving) onClose();
+        if (!saving && !scanning) onClose();
       }}
     >
       <div
@@ -244,7 +396,7 @@ export function WarrantyFormModal({
           <button
             type="button"
             onClick={onClose}
-            disabled={saving}
+            disabled={saving || scanning}
             aria-label="Close form"
             className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
@@ -263,6 +415,99 @@ export function WarrantyFormModal({
                 {error}
               </div>
             )}
+
+            {/* AI Receipt Scanner */}
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleReceiptInputChange}
+                className="hidden"
+                aria-hidden="true"
+              />
+              <input
+                ref={uploadInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleReceiptInputChange}
+                className="hidden"
+                aria-hidden="true"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {receiptPreviewUrl ? (
+                    <img
+                      src={receiptPreviewUrl}
+                      alt="Receipt preview"
+                      className="h-10 w-10 shrink-0 rounded-xl border border-emerald-200 object-cover dark:border-emerald-800"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                      <Sparkles className="h-4 w-4" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      Scan Receipt with AI
+                    </p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {scanning
+                        ? 'Analyzing receipt with AI…'
+                        : isGroqConfigured
+                          ? 'Snap or upload a receipt photo to auto-fill this form.'
+                          : 'Add VITE_GROQ_API_KEY to .env to enable AI receipt scanning.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    disabled={!isGroqConfigured || scanning || saving}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {scanning ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Camera className="h-3.5 w-3.5" />
+                    )}
+                    <span>{scanning ? 'Scanning…' : 'Take Photo'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => uploadInputRef.current?.click()}
+                    disabled={!isGroqConfigured || scanning || saving}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Upload</span>
+                  </button>
+                </div>
+              </div>
+
+              {scanSummary && (
+                <div
+                  role="status"
+                  className="mt-2.5 flex items-start gap-1.5 rounded-lg bg-emerald-100/70 px-2.5 py-2 text-[11px] font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200"
+                >
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>{scanSummary}</span>
+                </div>
+              )}
+
+              {scanError && (
+                <div
+                  role="alert"
+                  className="mt-2.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] font-medium text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300"
+                >
+                  {scanError}
+                </div>
+              )}
+            </div>
 
             {/* 1. Product Details */}
             <fieldset className="space-y-3.5">
@@ -656,14 +901,14 @@ export function WarrantyFormModal({
             <button
               type="button"
               onClick={onClose}
-              disabled={saving}
+              disabled={saving || scanning}
               className="inline-flex h-10 items-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || scanning}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-65"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}

@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MESSAGING_SENDER_ID?: string;
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string;
+  readonly VITE_GROQ_API_KEY?: string;
+  readonly VITE_GROQ_VISION_MODEL?: string;
 }
 
 interface ImportMeta {
